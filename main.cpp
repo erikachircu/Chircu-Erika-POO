@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include <unistd.h>
+#include <fstream>
 
 using namespace std;
 
@@ -100,6 +101,36 @@ public:
 
 		// friend global function that will access private members
 		friend void printAvionEchipajInfo(const Avion& a, const Echipaj& e);
+
+
+		// Text I/O
+		void writeText(ofstream& out) const {
+			out << id << '\n' << *model << '\n' << capacity << '\n' << maxSpeed << '\n';
+		}
+
+		static Avion readText(ifstream& in) {
+			int _id; if (!(in >> _id)) return Avion(); in.ignore();
+			string m; getline(in, m);
+			int cap; double sp; in >> cap >> sp; in.ignore();
+			return Avion(_id, m, cap, sp);
+		}
+
+		// Binary I/O
+		void writeBinary(ofstream& out) const {
+			out.write(reinterpret_cast<const char*>(&id), sizeof(id));
+			size_t len = model->size(); out.write(reinterpret_cast<const char*>(&len), sizeof(len));
+			out.write(model->c_str(), len);
+			out.write(reinterpret_cast<const char*>(&capacity), sizeof(capacity));
+			out.write(reinterpret_cast<const char*>(&maxSpeed), sizeof(maxSpeed));
+		}
+
+		static Avion readBinary(ifstream& in) {
+			int _id; if(!in.read(reinterpret_cast<char*>(&_id), sizeof(_id))) return Avion();
+			size_t len; in.read(reinterpret_cast<char*>(&len), sizeof(len));
+			string m; m.resize(len); in.read(&m[0], len);
+			int cap; double sp; in.read(reinterpret_cast<char*>(&cap), sizeof(cap)); in.read(reinterpret_cast<char*>(&sp), sizeof(sp));
+			return Avion(_id, m, cap, sp);
+		}
 };
 
 int Avion::totalAvioane = 0;
@@ -190,6 +221,33 @@ public:
 
 		// friend function to access private members
 		friend void printAvionEchipajInfo(const Avion& a, const Echipaj& e);
+
+		// Text I/O
+		void writeText(ofstream& out) const {
+			out << cid << '\n' << *lider << '\n' << membri << '\n' << international << '\n';
+		}
+
+		static Echipaj readText(ifstream& in) {
+			int _cid; if(!(in >> _cid)) return Echipaj(); in.ignore();
+			string ld; getline(in, ld); int memb; bool intl; in >> memb >> intl; in.ignore();
+			return Echipaj(_cid, ld, memb, intl);
+		}
+
+		// Binary I/O
+		void writeBinary(ofstream& out) const {
+			out.write(reinterpret_cast<const char*>(&cid), sizeof(cid));
+			size_t len = lider->size(); out.write(reinterpret_cast<const char*>(&len), sizeof(len));
+			out.write(lider->c_str(), len);
+			out.write(reinterpret_cast<const char*>(&membri), sizeof(membri));
+			out.write(reinterpret_cast<const char*>(&international), sizeof(international));
+		}
+
+		static Echipaj readBinary(ifstream& in) {
+			int _cid; if(!in.read(reinterpret_cast<char*>(&_cid), sizeof(_cid))) return Echipaj();
+			size_t len; in.read(reinterpret_cast<char*>(&len), sizeof(len)); string ld; ld.resize(len); in.read(&ld[0], len);
+			int memb; bool intl; in.read(reinterpret_cast<char*>(&memb), sizeof(memb)); in.read(reinterpret_cast<char*>(&intl), sizeof(intl));
+			return Echipaj(_cid, ld, memb, intl);
+		}
 };
 
 int Echipaj::totalEchipaje = 0;
@@ -281,6 +339,33 @@ public:
 
 		// friend function to manipulate private members
 		friend void mergeCurse(Cursa& dest, const Cursa& src);
+
+		// Text I/O
+		void writeText(ofstream& out) const {
+			out << fid << '\n' << *ruta << '\n' << durata << '\n' << comercial << '\n';
+		}
+
+		static Cursa readText(ifstream& in) {
+			int _fid; if(!(in >> _fid)) return Cursa(); in.ignore();
+			string r; getline(in, r); double d; bool com; in >> d >> com; in.ignore();
+			return Cursa(_fid, r, d, com);
+		}
+
+		// Binary I/O
+		void writeBinary(ofstream& out) const {
+			out.write(reinterpret_cast<const char*>(&fid), sizeof(fid));
+			size_t len = ruta->size(); out.write(reinterpret_cast<const char*>(&len), sizeof(len));
+			out.write(ruta->c_str(), len);
+			out.write(reinterpret_cast<const char*>(&durata), sizeof(durata));
+			out.write(reinterpret_cast<const char*>(&comercial), sizeof(comercial));
+		}
+
+		static Cursa readBinary(ifstream& in) {
+			int _fid; if(!in.read(reinterpret_cast<char*>(&_fid), sizeof(_fid))) return Cursa();
+			size_t len; in.read(reinterpret_cast<char*>(&len), sizeof(len)); string r; r.resize(len); in.read(&r[0], len);
+			double d; bool com; in.read(reinterpret_cast<char*>(&d), sizeof(d)); in.read(reinterpret_cast<char*>(&com), sizeof(com));
+			return Cursa(_fid, r, d, com);
+		}
 };
 
 int Cursa::totalCurse = 0;
@@ -356,6 +441,51 @@ public:
 		void setPassenger(const string& name) { passenger = name; }
 		void setCursa(const Cursa& c) { cursa = c; }
 		void setAvion(const Avion& a) { delete avionPtr; avionPtr = new Avion(a); }
+    
+		// Text I/O
+		void writeText(ofstream& out) const {
+			out << rezId << '\n' << passenger << '\n';
+			cursa.writeText(out);
+			bool hasAv = (avionPtr != nullptr);
+			out << hasAv << '\n';
+			if (hasAv) avionPtr->writeText(out);
+		}
+
+		static Rezervare readText(ifstream& in) {
+			int id; if(!(in >> id)) return Rezervare(); in.ignore();
+			string name; getline(in, name);
+			Cursa c = Cursa::readText(in);
+			bool hasAv; in >> hasAv; in.ignore();
+			Rezervare r(id, name, c);
+			if (hasAv) {
+				Avion a = Avion::readText(in);
+				r.setAvion(a);
+			}
+			return r;
+		}
+
+		// Binary I/O
+		void writeBinary(ofstream& out) const {
+			out.write(reinterpret_cast<const char*>(&rezId), sizeof(rezId));
+			size_t len = passenger.size(); out.write(reinterpret_cast<const char*>(&len), sizeof(len));
+			out.write(passenger.c_str(), len);
+			cursa.writeBinary(out);
+			bool hasAv = (avionPtr!=nullptr); out.write(reinterpret_cast<const char*>(&hasAv), sizeof(hasAv));
+			if (hasAv) avionPtr->writeBinary(out);
+		}
+
+		static Rezervare readBinary(ifstream& in) {
+			int id; if(!in.read(reinterpret_cast<char*>(&id), sizeof(id))) return Rezervare();
+			size_t len; in.read(reinterpret_cast<char*>(&len), sizeof(len)); string name; name.resize(len); in.read(&name[0], len);
+			Cursa c = Cursa::readBinary(in);
+			bool hasAv; in.read(reinterpret_cast<char*>(&hasAv), sizeof(hasAv));
+			Rezervare r(id, name, c);
+			if (hasAv) {
+				Avion a = Avion::readBinary(in);
+				r.setAvion(a);
+			}
+			return r;
+		}
 };
 
 // Global friend functions (declared as friends inside classes)
@@ -571,6 +701,81 @@ int main() {
 	}
 
 	cout << "Faza 4 completed." << endl;
+
+	// --- Faza 6: file I/O tests ---
+	cout << "\n--- Faza 6: file I/O tests (text & binary) ---" << endl;
+
+	// Avion text
+	{
+		ofstream out("avion.txt");
+		a3.writeText(out);
+	}
+	Avion aFromText;
+	{
+		ifstream in("avion.txt");
+		aFromText = Avion::readText(in);
+	}
+	cout << "Read Avion from text: id=" << aFromText.getId() << ", model=" << aFromText.getModel() << "\n";
+
+	// Avion binary
+	{
+		ofstream out("avion.bin", ios::binary);
+		a3.writeBinary(out);
+	}
+	Avion aFromBin;
+	{
+		ifstream in("avion.bin", ios::binary);
+		aFromBin = Avion::readBinary(in);
+	}
+	cout << "Read Avion from binary: id=" << aFromBin.getId() << ", model=" << aFromBin.getModel() << "\n";
+
+	// Cursa text & binary
+	{
+		ofstream out("cursa.txt");
+		c3.writeText(out);
+	}
+	Cursa cFromText;
+	{
+		ifstream in("cursa.txt");
+		cFromText = Cursa::readText(in);
+	}
+	cout << "Read Cursa from text: fid=" << cFromText.getFid() << ", ruta=" << cFromText.getRuta() << "\n";
+
+	{
+		ofstream out("cursa.bin", ios::binary);
+		c3.writeBinary(out);
+	}
+	Cursa cFromBin;
+	{
+		ifstream in("cursa.bin", ios::binary);
+		cFromBin = Cursa::readBinary(in);
+	}
+	cout << "Read Cursa from binary: fid=" << cFromBin.getFid() << ", ruta=" << cFromBin.getRuta() << "\n";
+
+	// Rezervare text & binary
+	{
+		Rezervare rfile(200, "Charlie", c3, a3);
+		ofstream out("rez.txt"); rfile.writeText(out);
+	}
+	Rezervare rFromText;
+	{
+		ifstream in("rez.txt");
+		rFromText = Rezervare::readText(in);
+	}
+	cout << "Read Rezervare from text: id=" << rFromText.getRezId() << ", passenger=" << rFromText.getPassenger() << "\n";
+
+	{
+		Rezervare rfile(201, "Delta", c2, a2);
+		ofstream out("rez.bin", ios::binary); rfile.writeBinary(out);
+	}
+	Rezervare rFromBin;
+	{
+		ifstream in("rez.bin", ios::binary);
+		rFromBin = Rezervare::readBinary(in);
+	}
+	cout << "Read Rezervare from binary: id=" << rFromBin.getRezId() << ", passenger=" << rFromBin.getPassenger() << "\n";
+
+	cout << "Faza 6 completed." << endl;
 	return 0;
 }
 

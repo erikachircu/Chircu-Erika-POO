@@ -1,0 +1,11 @@
+200
+Charlie
+3
+Oradea - Bucuresti
+1.25
+0
+1
+3
+Boeing 777
+350
+920.5
