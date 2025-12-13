@@ -51,6 +51,33 @@ public:
 				--totalAvioane;
 		}
 
+		// Assignment operator (copy non-const members)
+		Avion& operator=(const Avion& other) {
+			if (this == &other) return *this;
+			// id and maxSpeed are const; do not modify
+			*model = *other.model;
+			capacity = other.capacity;
+			return *this;
+		}
+
+		// Equality operator
+		bool operator==(const Avion& other) const {
+			return (*model == *other.model) && (capacity == other.capacity) && (maxSpeed == other.maxSpeed);
+		}
+
+		// Less-than by capacity
+		bool operator<(const Avion& other) const {
+			return capacity < other.capacity;
+		}
+
+		// Merge two avioane -> returns new Avion (keeps this->id)
+		Avion operator+(const Avion& other) const {
+			string merged = *model + "-" + *other.model;
+			int cap = capacity + other.capacity;
+			double sp = (maxSpeed > other.maxSpeed) ? maxSpeed : other.maxSpeed;
+			return Avion(id, merged, cap, sp);
+		}
+
 		// Getters
 		int getId() const { return id; }
 		const string& getModel() const { return *model; }
@@ -116,6 +143,32 @@ public:
 				--totalEchipaje;
 		}
 
+		// Assignment operator (copy non-const members)
+		Echipaj& operator=(const Echipaj& other) {
+			if (this == &other) return *this;
+			// cid and international are const; keep original
+			*lider = *other.lider;
+			membri = other.membri;
+			return *this;
+		}
+
+		// Add members
+		Echipaj& operator+=(int more) {
+			membri += more;
+			return *this;
+		}
+
+		// Prefix decrement: remove one member
+		Echipaj& operator--() {
+			if (membri > 0) --membri;
+			return *this;
+		}
+
+		// Equality
+		bool operator==(const Echipaj& other) const {
+			return (*lider == *other.lider) && (membri == other.membri) && (international == other.international);
+		}
+
 		// Getters
 		int getCid() const { return cid; }
 		const string& getLider() const { return *lider; }
@@ -178,6 +231,33 @@ public:
 		~Cursa() {
 				delete ruta;
 				--totalCurse;
+		}
+
+		// Assignment operator (copy non-const members)
+		Cursa& operator=(const Cursa& other) {
+			if (this == &other) return *this;
+			// fid and comercial are const; keep original
+			*ruta = *other.ruta;
+			durata = other.durata;
+			return *this;
+		}
+
+		// Concatenate routes and sum durations
+		Cursa operator+(const Cursa& other) const {
+			string merged = *ruta + " + " + *other.ruta;
+			double d = durata + other.durata;
+			bool com = comercial && other.comercial;
+			return Cursa(fid, merged, d, com);
+		}
+
+		// Compare by duration
+		bool operator<(const Cursa& other) const {
+			return durata < other.durata;
+		}
+
+		// Equality
+		bool operator==(const Cursa& other) const {
+			return (*ruta == *other.ruta) && (durata == other.durata) && (comercial == other.comercial);
 		}
 
 		// Getters
@@ -269,7 +349,35 @@ int main() {
 	mergeCurse(c2, c3);
 	cout << "c2 after merge: ruta=" << c2.getRuta() << ", durata=" << c2.getDurata() << '\n';
 
-	cout << "Faza 2 completed." << endl;
+	// --- Faza 3: operator overloading tests ---
+	cout << "\n--- Faza 3: operator overloads ---" << endl;
+
+	// Avion operators: =, ==, <, +
+	a1 = a3; // assignment
+	cout << "After a1 = a3 -> a1.model=" << a1.getModel() << ", capacity=" << a1.getCapacity() << '\n';
+	cout << "a2 == a3? " << (a2 == a3 ? "yes" : "no") << '\n';
+	cout << "a1 < a3? " << (a1 < a3 ? "yes" : "no") << '\n';
+	Avion aSum = a2 + a3;
+	cout << "a2 + a3 -> id=" << aSum.getId() << ", model=" << aSum.getModel() << ", capacity=" << aSum.getCapacity() << '\n';
+
+	// Echipaj operators: =, +=, --, ==
+	e1 = e3;
+	cout << "After e1 = e3 -> lider=" << e1.getLider() << ", membri=" << e1.getMembri() << '\n';
+	e2 += 3;
+	cout << "After e2 += 3 -> membri=" << e2.getMembri() << '\n';
+	--e3;
+	cout << "After --e3 -> membri=" << e3.getMembri() << '\n';
+	cout << "e2 == e3? " << (e2 == e3 ? "yes" : "no") << '\n';
+
+	// Cursa operators: =, +, <, ==
+	c1 = c3;
+	cout << "After c1 = c3 -> ruta=" << c1.getRuta() << ", durata=" << c1.getDurata() << '\n';
+	Cursa cSum = c2 + c3;
+	cout << "c2 + c3 -> ruta=" << cSum.getRuta() << ", durata=" << cSum.getDurata() << ", comercial=" << (cSum.isComercial()?"yes":"no") << '\n';
+	cout << "c1 < c3? " << (c1 < c3 ? "yes" : "no") << '\n';
+	cout << "c2 == c3? " << (c2 == c3 ? "yes" : "no") << '\n';
+
+	cout << "Faza 3 completed." << endl;
 	return 0;
 }
 
