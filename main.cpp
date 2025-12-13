@@ -1,5 +1,7 @@
 #include <iostream>
 #include <string>
+#include <vector>
+#include <unistd.h>
 
 using namespace std;
 
@@ -378,6 +380,102 @@ int main() {
 	cout << "c2 == c3? " << (c2 == c3 ? "yes" : "no") << '\n';
 
 	cout << "Faza 3 completed." << endl;
+
+	// --- Faza 4: vectors and matrix ---
+	cout << "\n--- Faza 4: vectors and matrix of objects ---" << endl;
+
+	if (isatty(fileno(stdin))) {
+		int n;
+		// Avion vector
+		cout << "Enter number of Avion objects to read: ";
+		cin >> n; cin.ignore();
+		vector<Avion> vAvioane;
+		for (int i = 0; i < n; ++i) {
+			int id, cap; double speed; string model;
+			cout << "Avion " << i+1 << " (id model capacity maxSpeed): ";
+			cin >> id; cin.ignore();
+			getline(cin, model);
+			// if model read is empty (because user typed everything on single line), handle
+			if (model.empty()) getline(cin, model);
+			cout << "capacity: "; cin >> cap;
+			cout << "maxSpeed: "; cin >> speed; cin.ignore();
+			vAvioane.emplace_back(id, model, cap, speed);
+		}
+
+		// Echipaj vector
+		cout << "Enter number of Echipaj objects to read: ";
+		cin >> n; cin.ignore();
+		vector<Echipaj> vEchipaje;
+		for (int i = 0; i < n; ++i) {
+			int cid, membri; string lider; int intlInt;
+			bool intl;
+			cout << "Echipaj " << i+1 << " (cid lider membri international(1/0)): ";
+			cin >> cid; cin.ignore();
+			getline(cin, lider);
+			cout << "membri: "; cin >> membri;
+			cout << "international (1/0): "; cin >> intlInt; intl = (intlInt!=0); cin.ignore();
+			vEchipaje.emplace_back(cid, lider, membri, intl);
+		}
+
+		// Cursa vector
+		cout << "Enter number of Cursa objects to read: ";
+		cin >> n; cin.ignore();
+		vector<Cursa> vCurse;
+		for (int i = 0; i < n; ++i) {
+			int fid; string ruta; double durata; int comInt; bool com;
+			cout << "Cursa " << i+1 << " (fid ruta durata comercial(1/0)): ";
+			cin >> fid; cin.ignore();
+			getline(cin, ruta);
+			cout << "durata: "; cin >> durata;
+			cout << "comercial (1/0): "; cin >> comInt; com = (comInt!=0); cin.ignore();
+			vCurse.emplace_back(fid, ruta, durata, com);
+		}
+
+		// Display vectors
+		cout << "\nAvioane vector contents:\n";
+		for (size_t i=0;i<vAvioane.size();++i) {
+			cout << i << ": id=" << vAvioane[i].getId() << ", model=" << vAvioane[i].getModel() << ", capacity=" << vAvioane[i].getCapacity() << '\n';
+		}
+
+		cout << "\nEchipaje vector contents:\n";
+		for (size_t i=0;i<vEchipaje.size();++i) {
+			cout << i << ": cid=" << vEchipaje[i].getCid() << ", lider=" << vEchipaje[i].getLider() << ", membri=" << vEchipaje[i].getMembri() << '\n';
+		}
+
+		cout << "\nCurse vector contents:\n";
+		for (size_t i=0;i<vCurse.size();++i) {
+			cout << i << ": fid=" << vCurse[i].getFid() << ", ruta=" << vCurse[i].getRuta() << ", durata=" << vCurse[i].getDurata() << '\n';
+		}
+
+		// Matrix of Cursa
+		int rows, cols;
+		cout << "\nCreate matrix of Cursa - enter rows and cols: ";
+		cin >> rows >> cols; cin.ignore();
+		vector<vector<Cursa>> mat(rows, vector<Cursa>(cols));
+		for (int r=0;r<rows;++r) {
+			for (int c=0;c<cols;++c) {
+				int fid; string ruta; double durata; int comInt; bool com;
+				cout << "Cursa ["<<r<<","<<c<<"] (fid ruta durata comercial(1/0)): ";
+				cin >> fid; cin.ignore();
+				getline(cin, ruta);
+				cout << "durata: "; cin >> durata;
+				cout << "comercial (1/0): "; cin >> comInt; com = (comInt!=0); cin.ignore();
+				mat[r][c] = Cursa(fid, ruta, durata, com);
+			}
+		}
+
+		cout << "\nMatrix contents:\n";
+		for (int r=0;r<rows;++r) {
+			for (int c=0;c<cols;++c) {
+				cout << "["<<r<<","<<c<<"] fid="<<mat[r][c].getFid()<<", ruta="<<mat[r][c].getRuta()<<", durata="<<mat[r][c].getDurata()<<"\n";
+			}
+		}
+
+	} else {
+		cout << "Skipping interactive Phase 4 (stdin is not a TTY)." << endl;
+	}
+
+	cout << "Faza 4 completed." << endl;
 	return 0;
 }
 
