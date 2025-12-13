@@ -49,7 +49,7 @@ public:
 		}
 
 		// Destructor
-		~Avion() {
+		virtual ~Avion() {
 				delete model;
 				--totalAvioane;
 		}
@@ -288,7 +288,7 @@ public:
 		}
 
 		// Destructor
-		~Cursa() {
+		virtual ~Cursa() {
 				delete ruta;
 				--totalCurse;
 		}
@@ -488,6 +488,59 @@ public:
 		}
 };
 
+// Faza 7: Derived classes (is-a)
+// AvionCargo inherits Avion
+class AvionCargo : public Avion {
+private:
+		double cargoCapacity; // kg
+		bool hasRamp;
+public:
+		AvionCargo()
+			: Avion(), cargoCapacity(1000.0), hasRamp(true)
+		{}
+
+		AvionCargo(int _id, const string& model, int cap, double speed, double cargoKg, bool ramp)
+			: Avion(_id, model, cap, speed), cargoCapacity(cargoKg), hasRamp(ramp)
+		{}
+
+		AvionCargo(const AvionCargo& other)
+			: Avion(other), cargoCapacity(other.cargoCapacity), hasRamp(other.hasRamp)
+		{}
+
+		~AvionCargo() override = default;
+
+		double getCargoCapacity() const { return cargoCapacity; }
+		bool getHasRamp() const { return hasRamp; }
+		void setCargoCapacity(double kg) { cargoCapacity = kg; }
+		void setHasRamp(bool r) { hasRamp = r; }
+};
+
+// CursaCharter inherits Cursa
+class CursaCharter : public Cursa {
+private:
+		string organizer;
+		int maxPassengers;
+public:
+		CursaCharter()
+			: Cursa(), organizer("Default"), maxPassengers(100)
+		{}
+
+		CursaCharter(int fid, const string& ruta, double durata, bool com, const string& org, int maxP)
+			: Cursa(fid, ruta, durata, com), organizer(org), maxPassengers(maxP)
+		{}
+
+		CursaCharter(const CursaCharter& other)
+			: Cursa(other), organizer(other.organizer), maxPassengers(other.maxPassengers)
+		{}
+
+		~CursaCharter() override = default;
+
+		const string& getOrganizer() const { return organizer; }
+		int getMaxPassengers() const { return maxPassengers; }
+		void setOrganizer(const string& o) { organizer = o; }
+		void setMaxPassengers(int m) { maxPassengers = m; }
+};
+
 // Global friend functions (declared as friends inside classes)
 void printAvionEchipajInfo(const Avion& a, const Echipaj& e) {
 	cout << "[Friend] Avion id=" << a.id << ", model=" << *a.model
@@ -605,6 +658,27 @@ int main() {
 	cout << "r2 + r3 -> passenger=" << rSum.getPassenger() << ", ruta=" << rSum.getCursa().getRuta() << '\n';
 
 	cout << "Faza 5 completed." << endl;
+
+	// --- Faza 7: inheritance tests ---
+	cout << "\n--- Faza 7: derived classes and upcasting ---" << endl;
+
+	AvionCargo ac1(10, "CargoMaster", 220, 700.0, 5000.0, true);
+	AvionCargo ac2(11, "HeavyLift", 300, 680.0, 8000.0, false);
+	cout << "ac1 cargo capacity=" << ac1.getCargoCapacity() << ", hasRamp=" << (ac1.getHasRamp()?"yes":"no") << '\n';
+	Avion* upAv = &ac1; // upcasting
+	cout << "Upcast Avion* model=" << upAv->getModel() << '\n';
+	Avion* dynAv = new AvionCargo(12, "DynCargo", 200, 650.0, 4000.0, true);
+	cout << "Dyn upcast model=" << dynAv->getModel() << '\n';
+	delete dynAv; // virtual destructor ensures derived destructor runs
+
+	CursaCharter ch1(20, "Local - Remote", 1.0, true, "OrgX", 120);
+	cout << "CursaCharter organizer=" << ch1.getOrganizer() << ", maxP=" << ch1.getMaxPassengers() << '\n';
+	Cursa* upC = &ch1; // upcasting
+	cout << "Upcast Cursa* ruta=" << upC->getRuta() << '\n';
+	Cursa* dynC = new CursaCharter(21, "Island - City", 2.5, false, "TravelCo", 80);
+	cout << "Dyn Cursa ruta=" << dynC->getRuta() << '\n';
+	delete dynC;
+
 
 	// --- Faza 4: vectors and matrix ---
 	cout << "\n--- Faza 4: vectors and matrix of objects ---" << endl;
@@ -775,7 +849,7 @@ int main() {
 	}
 	cout << "Read Rezervare from binary: id=" << rFromBin.getRezId() << ", passenger=" << rFromBin.getPassenger() << "\n";
 
-	cout << "Faza 6 completed." << endl;
+	cout << "All phases completed." << endl;
 	return 0;
 }
 
