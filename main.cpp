@@ -6,11 +6,31 @@
 
 using namespace std;
 
+// -------------------------------
+// Proiect POO - Faze 1..7 (comentarii în română)
+// Acest fișier implementează cerințele temei pe etape.
+// Pentru fiecare clasă există:
+// - atribute normale, statice și const
+// - pointeri alocați pe HEAP acolo unde se cere
+// - cel puțin 3 constructori diferiți
+// - copy constructor și destructor (gestionare memorie)
+// - operatori supraincarcați și funcții friend acolo unde este nevoie
+// - metode pentru I/O text și binar (faze ulterioare)
+// Comentariile de mai jos explică părțile importante în detaliu.
+// -------------------------------
+
 // Forward declarations for friend functions and other classes used in friendships
 class Echipaj;
 class Cursa;
 
-// Class 1: Avion (A)
+// Clasa 1: Avion (A)
+// Reprezintă un avion cu atribute fundamentale. Aici explicăm rolul membrilor:
+// - `id` (const): identificator fix al obiectului
+// - `model` (pointer, HEAP): stocat dinamic pentru a respecta cerința
+// - `capacity`: număr de locuri sau capacitate (ex: pasageri)
+// - `maxSpeed` (const): viteză maximă, fixă după creare
+// - `totalAvioane` (static): contor pentru toate obiectele create
+// Clasa furnizează și operații de citire/scriere și operatori necesari testelor.
 class Avion {
 private:
 		const int id;
@@ -135,7 +155,10 @@ public:
 
 int Avion::totalAvioane = 0;
 
-// Class 2: Echipaj (E)
+// Clasa 2: Echipaj (E)
+// Reprezintă un echipaj al unui avion: lider, număr de membri și flag pentru
+// caracter internațional. `lider` este stocat pe HEAP conform cerinței.
+// Se oferă constructori, copy ctor (deep copy), destructor, operatori și I/O.
 class Echipaj {
 private:
 		const int cid;
@@ -252,7 +275,10 @@ public:
 
 int Echipaj::totalEchipaje = 0;
 
-// Class 3: Cursa (C)
+// Clasa 3: Cursa (C)
+// Reprezintă o cursă între două orașe (ruta), cu durată și flag comercial.
+// `ruta` este stocată dinamic în HEAP. Clasa are constructori, copy ctor,
+// destructor, operatori și metode I/O pentru testele ulterioare.
 class Cursa {
 private:
 		const int fid;
@@ -370,7 +396,11 @@ public:
 
 int Cursa::totalCurse = 0;
 
-// Class 4: Rezervare (has-a relationship with Cursa and Avion)
+// Clasa 4: Rezervare (relație has-a)
+// Reprezintă o rezervare făcută de un pasager pentru o anumită cursă.
+// Are o relație de tip has-a cu `Cursa` (obiect direct) și cu `Avion` prin
+// pointer (opțional). Am implementat copy ctor/deep-copy pentru a păstra
+// integritatea obiectelor și destructor pentru a elibera memoria avionului.
 class Rezervare {
 private:
 		int rezId;
@@ -488,8 +518,9 @@ public:
 		}
 };
 
-// Faza 7: Derived classes (is-a)
-// AvionCargo inherits Avion
+// Faza 7: Clase derivate (is-a)
+// AvionCargo moștenește `Avion` și adaugă atribute specifice pentru încărcătură.
+// CursaCharter moștenește `Cursa` și adaugă atribute specifice pentru charter.
 class AvionCargo : public Avion {
 private:
 		double cargoCapacity; // kg
@@ -555,6 +586,8 @@ void mergeCurse(Cursa& dest, const Cursa& src) {
 }
 
 int main() {
+	// Faza 2: aici testăm trecerea atributelor în zona private,
+	// implementarea destructorilor pentru eliberarea HEAP și a constructorilor de copiere.
 	cout << "--- Faza 2: privatizare a atributelor, destructors, copy ctors, getters/setters --" << endl << endl;
 
 	// Avion: call all three constructors and test copy ctor
@@ -607,7 +640,9 @@ int main() {
 	mergeCurse(c2, c3);
 	cout << "c2 after merge: ruta=" << c2.getRuta() << ", durata=" << c2.getDurata() << '\n';
 
-	// --- Faza 3: operator overloading tests ---
+	// Faza 3: testăm supraincarcarea operatorilor pentru fiecare clasă
+	// (operator=, operator==, operator<, operator+ / alții specifici).
+	// Se afișează rezultatele pentru a verifica comportamentul.
 	cout << "\n--- Faza 3: operator overloads ---" << endl;
 
 	// Avion operators: =, ==, <, +
@@ -637,7 +672,8 @@ int main() {
 
 	cout << "Faza 3 completed." << endl;
 
-	// --- Faza 5: Rezervare class tests ---
+	// Faza 5: clasa `Rezervare` (has-a) este testată aici.
+	// Verificăm constructorii, copy ctor, operatorii și accesul la membri.
 	cout << "\n--- Faza 5: Rezervare (has-a) tests ---" << endl;
 	// create rezervari using different constructors
 	Rezervare r1; // default
@@ -659,7 +695,8 @@ int main() {
 
 	cout << "Faza 5 completed." << endl;
 
-	// --- Faza 7: inheritance tests ---
+	// Faza 7: teste pentru moștenire (is-a). Demonstrăm upcasting și
+	// ștergerea polimorfică folosind destructoare virtuale.
 	cout << "\n--- Faza 7: derived classes and upcasting ---" << endl;
 
 	AvionCargo ac1(10, "CargoMaster", 220, 700.0, 5000.0, true);
@@ -680,7 +717,8 @@ int main() {
 	delete dynC;
 
 
-	// --- Faza 4: vectors and matrix ---
+	// Faza 4: lucrăm cu colecții (vectori) de obiecte și o matrice de `Cursa`.
+	// Citirea este interactivă; dacă rulăm non-interactiv, această secțiune este sărită.
 	cout << "\n--- Faza 4: vectors and matrix of objects ---" << endl;
 
 	if (isatty(fileno(stdin))) {
@@ -776,7 +814,8 @@ int main() {
 
 	cout << "Faza 4 completed." << endl;
 
-	// --- Faza 6: file I/O tests ---
+	// Faza 6: testăm funcțiile de scriere/citire în fișiere text și binare
+	// pentru clasele implementate (Avion, Cursa, Rezervare, etc.).
 	cout << "\n--- Faza 6: file I/O tests (text & binary) ---" << endl;
 
 	// Avion text
