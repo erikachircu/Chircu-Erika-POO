@@ -285,6 +285,79 @@ public:
 
 int Cursa::totalCurse = 0;
 
+// Class 4: Rezervare (has-a relationship with Cursa and Avion)
+class Rezervare {
+private:
+		int rezId;
+		string passenger;
+		Cursa cursa;      // has-a (object)
+		Avion* avionPtr;  // has-a (pointer to Avion) allocated on heap
+
+public:
+		Rezervare()
+			: rezId(0), passenger("Anonim"), cursa(), avionPtr(nullptr)
+		{}
+
+		Rezervare(int id, const string& name, const Cursa& c)
+			: rezId(id), passenger(name), cursa(c), avionPtr(nullptr)
+		{}
+
+		Rezervare(int id, const string& name, const Cursa& c, const Avion& av)
+			: rezId(id), passenger(name), cursa(c), avionPtr(new Avion(av))
+		{}
+
+		// Copy constructor (deep copy)
+		Rezervare(const Rezervare& other)
+			: rezId(other.rezId), passenger(other.passenger), cursa(other.cursa)
+		{
+				if (other.avionPtr) avionPtr = new Avion(*other.avionPtr); else avionPtr = nullptr;
+		}
+
+		// Destructor
+		~Rezervare() { delete avionPtr; }
+
+		// Assignment operator
+		Rezervare& operator=(const Rezervare& other) {
+				if (this == &other) return *this;
+				rezId = other.rezId;
+				passenger = other.passenger;
+				cursa = other.cursa;
+				delete avionPtr;
+				avionPtr = other.avionPtr ? new Avion(*other.avionPtr) : nullptr;
+				return *this;
+		}
+
+		// Equality (compare id, passenger and cursa)
+		bool operator==(const Rezervare& other) const {
+				bool sameAvion = false;
+				if (avionPtr == nullptr && other.avionPtr == nullptr) sameAvion = true;
+				else if (avionPtr && other.avionPtr) sameAvion = (*avionPtr == *other.avionPtr);
+				return (rezId == other.rezId) && (passenger == other.passenger) && (cursa == other.cursa) && sameAvion;
+		}
+
+		// Merge two rezervari: concatenate passenger names and merge curse
+		Rezervare operator+(const Rezervare& other) const {
+				Rezervare r(*this);
+				r.passenger = passenger + ", " + other.passenger;
+				r.cursa = cursa + other.cursa;
+				// prefer this avion if exists, otherwise copy other's
+				if (avionPtr) { delete r.avionPtr; r.avionPtr = new Avion(*avionPtr); }
+				else if (other.avionPtr) { delete r.avionPtr; r.avionPtr = new Avion(*other.avionPtr); }
+				return r;
+		}
+
+		// Getters / setters
+		int getRezId() const { return rezId; }
+		const string& getPassenger() const { return passenger; }
+		const Cursa& getCursa() const { return cursa; }
+		const Avion* getAvion() const { return avionPtr; }
+
+		void setRezId(int id) { rezId = id; }
+		void setPassenger(const string& name) { passenger = name; }
+		void setCursa(const Cursa& c) { cursa = c; }
+		void setAvion(const Avion& a) { delete avionPtr; avionPtr = new Avion(a); }
+};
+
 // Global friend functions (declared as friends inside classes)
 void printAvionEchipajInfo(const Avion& a, const Echipaj& e) {
 	cout << "[Friend] Avion id=" << a.id << ", model=" << *a.model
@@ -380,6 +453,28 @@ int main() {
 	cout << "c2 == c3? " << (c2 == c3 ? "yes" : "no") << '\n';
 
 	cout << "Faza 3 completed." << endl;
+
+	// --- Faza 5: Rezervare class tests ---
+	cout << "\n--- Faza 5: Rezervare (has-a) tests ---" << endl;
+	// create rezervari using different constructors
+	Rezervare r1; // default
+	Rezervare r2(101, "Alice", c2);
+	Rezervare r3(102, "Bob", c3, a3);
+	Rezervare r3copy = r3; // copy ctor
+
+	cout << "r1: id=" << r1.getRezId() << ", passenger=" << r1.getPassenger() << '\n';
+	cout << "r2: id=" << r2.getRezId() << ", passenger=" << r2.getPassenger() << ", cursa.ruta=" << r2.getCursa().getRuta() << '\n';
+	if (r3.getAvion()) cout << "r3 has avion model=" << r3.getAvion()->getModel() << '\n';
+	cout << "r3copy passenger=" << r3copy.getPassenger() << '\n';
+
+	// operator= and operator== and operator+
+	r1 = r2;
+	cout << "After r1 = r2 -> r1.passenger=" << r1.getPassenger() << '\n';
+	cout << "r1 == r2? " << (r1 == r2 ? "yes" : "no") << '\n';
+	Rezervare rSum = r2 + r3;
+	cout << "r2 + r3 -> passenger=" << rSum.getPassenger() << ", ruta=" << rSum.getCursa().getRuta() << '\n';
+
+	cout << "Faza 5 completed." << endl;
 
 	// --- Faza 4: vectors and matrix ---
 	cout << "\n--- Faza 4: vectors and matrix of objects ---" << endl;
